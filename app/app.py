@@ -1,3 +1,5 @@
+from base64 import b64encode
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -16,6 +18,39 @@ def tanggal_id(t):
 
 def angka(x, desimal=0):
     return f"{x:,.{desimal}f}".replace(",", "#").replace(".", ",").replace("#", ".")
+
+
+def pasang_latar(gejolak):
+    """Latar belakang: gelombang yang digambar dari gejolak harian 180 hari terakhir."""
+    g = gejolak.iloc[-180:].clip(upper=gejolak.quantile(0.98))
+    tinggi = g / g.max() * 190
+    lebar = 1600 / len(g)
+    batang = "".join(
+        f'<rect x="{i * lebar:.1f}" y="{200 - t:.1f}" width="{lebar * 0.45:.1f}" height="{2 * t:.1f}" rx="2"/>'
+        for i, t in enumerate(tinggi))
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" preserveAspectRatio="none">'
+           f'<defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#3b82c4"/>'
+           f'<stop offset="1" stop-color="#f5a524"/></linearGradient></defs>'
+           f'<g fill="url(#w)" opacity="0.30">{batang}</g></svg>'
+           ).replace('id="w"', 'id="w" gradientUnits="userSpaceOnUse"').replace('x2="1"', 'x2="1600"')
+    gambar = b64encode(svg.encode()).decode()
+    st.markdown(f"""<style>
+[data-testid="stAppViewContainer"] {{
+    background:
+        linear-gradient(180deg, rgba(11,18,32,0) 0, rgba(11,18,32,.55) 260px, #0b1220 440px),
+        url("data:image/svg+xml;base64,{gambar}") top center / 100% 400px no-repeat,
+        #0b1220;
+}}
+[data-testid="stHeader"] {{ background: transparent; }}
+[data-testid="stMetric"] {{
+    background: rgba(20,29,47,.88);
+    border: 1px solid rgba(232,237,245,.12);
+    border-radius: 12px;
+    padding: 16px 18px;
+}}
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] * {{ color: #b3bfd1 !important; opacity: 1; }}
+h1 {{ text-shadow: 0 2px 18px #0b1220, 0 0 6px #0b1220; }}
+</style>""", unsafe_allow_html=True)
 
 
 @st.cache_data(ttl=6 * 3600, max_entries=2, show_spinner="Mengambil data dan menghitung ramalan...")
@@ -41,6 +76,7 @@ besok = hasil.iloc[-1]
 tgl = hasil.index[-1]
 lampau = hasil.dropna(subset=["aktual"])
 
+pasang_latar(harian["gejolak"])
 st.title("Seberapa besar Bitcoin akan bergerak?")
 st.write("Ramalan gejolak harian dengan model SARIMAX. Yang diramal adalah **besar** gerakan harga, "
          "bukan arah naik atau turunnya.")
@@ -66,19 +102,19 @@ k3.caption(f"Gerakan yang wajar: {angka(besok['harga_bawah'])} sampai {angka(bes
 st.subheader("Ramalan dan kenyataan")
 g = hasil.reset_index()
 x = alt.X("tanggal:T", title=None, axis=alt.Axis(format="%d/%m", labelOverlap=True))
-warna = alt.Scale(domain=["Kenyataan", "Ramalan"], range=["#8a8f98", "#257de0"])
+warna = alt.Scale(domain=["Kenyataan", "Ramalan"], range=["#9fb0c8", "#f5a524"])
 panjang = g.melt("tanggal", ["aktual", "ramalan"], "jenis", "gejolak").dropna()
 panjang["jenis"] = panjang["jenis"].map({"aktual": "Kenyataan", "ramalan": "Ramalan"})
-pita = alt.Chart(g).mark_area(opacity=0.18, color="#257de0").encode(
+pita = alt.Chart(g).mark_area(opacity=0.2, color="#f5a524").encode(
     x=x, y=alt.Y("bawah:Q", title="Gejolak (%)"), y2="atas:Q")
 garis = alt.Chart(panjang).mark_line(strokeWidth=2).encode(
     x=x, y="gejolak:Q", color=alt.Color("jenis:N", scale=warna, title=None, legend=alt.Legend(orient="top")),
     tooltip=[alt.Tooltip("tanggal:T", title="Tanggal", format="%d/%m/%Y"),
              alt.Tooltip("jenis:N", title="Jenis"),
              alt.Tooltip("gejolak:Q", title="Gejolak (%)", format=".2f")])
-titik = alt.Chart(g.tail(1)).mark_point(size=90, filled=True, color="#257de0").encode(x=x, y="ramalan:Q")
+titik = alt.Chart(g.tail(1)).mark_point(size=90, filled=True, color="#f5a524").encode(x=x, y="ramalan:Q")
 st.altair_chart((pita + garis + titik).properties(height=360), width="stretch")
-st.caption("Area biru adalah rentang 80%. Setiap ramalan dibuat hanya dari data sebelum hari itu.")
+st.caption("Area oranye adalah rentang 80%. Setiap ramalan dibuat hanya dari data sebelum hari itu.")
 
 masuk = lampau["aktual"].between(lampau["bawah"], lampau["atas"]).mean() * 100
 galat = (lampau["ramalan"] - lampau["aktual"]).abs().mean()
