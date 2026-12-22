@@ -1,0 +1,7 @@
+pandas
+numpy
+matplotlib
+statsmodels==0.14.6
+yfinance
+requests
+jupyter

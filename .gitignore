@@ -1,0 +1,12 @@
+# Data besar, bisa diambil ulang (lihat README)
+bitcoin_blocks*.csv
+bitcoin_blocks*.parquet
+per_10menit.csv
+
+# Python dan Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.env
