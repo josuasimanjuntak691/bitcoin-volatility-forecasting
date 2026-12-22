@@ -1,6 +1,6 @@
 # Meramal Gejolak Harian Bitcoin
 
-Seberapa besar harga Bitcoin akan bergerak besok? Proyek ini membandingkan lima model dan memilih **SARIMAX**, yang meramal gejolak harian dengan MAE 0,46 poin persen, 18% lebih baik dari patokan rata-rata 7 hari.
+Seberapa besar harga Bitcoin akan bergerak besok? Proyek ini membandingkan empat model dan memilih **SARIMAX**, yang meramal gejolak harian dengan MAE 0,46 poin persen, 18% lebih baik dari patokan rata-rata 7 hari.
 
 Proyek ini juga menguji apakah **arah** harga bisa diramal. Jawabannya, dengan data ini: tidak.
 
@@ -16,7 +16,6 @@ Diuji di 351 hari pada 2026. Model dilatih ulang tiap bulan dan meramal satu har
 | VAR | 0,491 | 12,6% lebih baik | 1,832 |
 | HAR | 0,499 | 11,2% lebih baik | 1,736 |
 | ARIMA | 0,504 | 10,3% lebih baik | 1,734 |
-| TSAI (InceptionTimePlus) | 0,516 | 8,2% lebih baik | 1,985 |
 | Patokan | 0,562 | - | **1,723** |
 
 Patokan gejolak adalah rata-rata 7 hari terakhir. Patokan return adalah 0%.
@@ -41,17 +40,29 @@ Periodenya 1 Januari 2024 sampai 18 Desember 2026. Gejolak dihitung dari perubah
 | File | Isi |
 |---|---|
 | `bitcoin_volatility_forecasting.ipynb` | Seluruh proses: data, EDA, fitur, model, ramalan |
-| `tsai_colab.ipynb` | Model deep learning, dijalankan di Google Colab |
+| `app/` | Aplikasi web Streamlit |
 | `fitur.csv` | Tabel fitur harian yang dipakai semua model |
 | `sarimax_gejolak_btc.pkl` | Model akhir |
 | `ambil_data_bigquery.sql` | Query untuk mengambil data blok |
 
-## Cara menjalankan
+## Aplikasi web
+
+Aplikasi di folder `app/` meramal gejolak hari ini dan membandingkan ramalan sebelumnya dengan kenyataan. Modelnya dilatih ulang tiap bulan.
+
+Aplikasi ini hanya memakai data Binance, sedangkan notebook memakai volume dari Yahoo Finance. Hasil ujinya setara: MAE keduanya 0,460.
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+
+Aplikasi ini memakai Python 3.12.
+
+## Cara menjalankan notebook
 
 1. Pasang paketnya dengan `pip install -r requirements.txt`. Proyek ini dibuat dengan Python 3.9.
 2. Jalankan `ambil_data_bigquery.sql` di BigQuery, lalu simpan hasilnya di folder ini sebagai `bitcoin_blocks_2024_terbaru.csv`.
 3. Jalankan `bitcoin_volatility_forecasting.ipynb`. Data Yahoo dan Binance diambil otomatis.
-4. Untuk TSAI, unggah `tsai_colab.ipynb` dan `fitur.csv` ke Google Colab. Taruh `ramalan_tsai.csv` hasilnya di folder ini.
 
 Memakai model yang sudah tersimpan:
 
@@ -74,7 +85,6 @@ print(f"Ramalan gejolak: {np.exp(np.asarray(hasil.predicted_mean)[0]):.2f}%")
 - Lonjakan mendadak sering terlewat. Pada 3-5 Desember 2026 model menebak 2,1-3,6%, kenyataannya 7,2-8,1%.
 - Yang diuji hanya ramalan satu hari ke depan. Ramalan 2-4 hari belum diuji.
 - Keunggulan SARIMAX atas HAR yang diberi informasi akhir pekan (MAE 0,479) belum meyakinkan secara statistik (p = 0,16).
-- Setelan TSAI belum dioptimalkan.
 - Data jual beli hanya dari Binance, bukan seluruh pasar.
 
 Proyek ini untuk belajar, bukan saran investasi.
