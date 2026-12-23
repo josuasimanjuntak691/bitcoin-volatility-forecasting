@@ -2,7 +2,9 @@
 
 Aplikasi web yang meramal **seberapa besar** harga Bitcoin akan bergerak hari ini, dibuat dengan Streamlit dan model SARIMAX.
 
-![Tampilan aplikasi, ramalan untuk 19 Desember 2026](images/aplikasi.png)
+**[Buka aplikasinya](https://bitcoin-volatility-forecasting-w4lkfnztjyu3kmundwvyoi.streamlit.app/)**
+
+[![Tampilan aplikasi, ramalan untuk 19 Desember 2026](images/aplikasi.png)](https://bitcoin-volatility-forecasting-w4lkfnztjyu3kmundwvyoi.streamlit.app/)
 
 Di 351 hari pengujian pada 2026, ramalannya meleset rata-rata 0,46 poin persen, 18% lebih baik dari patokan rata-rata 7 hari. Aplikasi ini **tidak** meramal arah naik atau turun, karena dalam pengujian tidak ada model yang mampu melakukannya.
 
@@ -95,3 +97,7 @@ print(f"Ramalan gejolak: {np.exp(np.asarray(hasil.predicted_mean)[0]):.2f}%")
 - Data jual beli hanya dari Binance, bukan seluruh pasar.
 
 Proyek ini untuk belajar, bukan saran investasi.
+
+## Pembuat
+
+**Josua Simanjuntak**: [LinkedIn](https://linkedin.com/in/josua-simanjuntak1) | [GitHub](https://github.com/josuasimanjuntak691)
