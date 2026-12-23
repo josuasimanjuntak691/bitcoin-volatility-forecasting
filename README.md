@@ -1,14 +1,32 @@
 # Meramal Gejolak Harian Bitcoin
 
-Seberapa besar harga Bitcoin akan bergerak besok? Proyek ini membandingkan empat model dan memilih **SARIMAX**, yang meramal gejolak harian dengan MAE 0,46 poin persen, 18% lebih baik dari patokan rata-rata 7 hari.
+Aplikasi web yang meramal **seberapa besar** harga Bitcoin akan bergerak hari ini, dibuat dengan Streamlit dan model SARIMAX.
 
-Proyek ini juga menguji apakah **arah** harga bisa diramal. Jawabannya, dengan data ini: tidak.
+![Tampilan aplikasi, ramalan untuk 19 Desember 2026](images/aplikasi.png)
 
-![Ramalan SARIMAX dan kenyataan di 2026](images/ramalan_sarimax_2026.png)
+Di 351 hari pengujian pada 2026, ramalannya meleset rata-rata 0,46 poin persen, 18% lebih baik dari patokan rata-rata 7 hari. Aplikasi ini **tidak** meramal arah naik atau turun, karena dalam pengujian tidak ada model yang mampu melakukannya.
 
-## Hasil
+## Yang ada di aplikasi
+
+- **Ramalan gejolak hari ini**, lengkap dengan rentang 80%
+- **Gerakan harga yang wajar** untuk hari ini
+- **Grafik ramalan dan kenyataan** sejak dua bulan sebelumnya
+- **Tabel tujuh hari terakhir**, supaya ramalan yang meleset juga terlihat
+
+Ramalannya berganti sekali sehari, mulai pukul 07.00 WIB (00.00 UTC), dari data Binance. Modelnya dilatih ulang tiap awal bulan. Kalau Binance tidak bisa diakses, aplikasi menampilkan peringatan dan memakai data yang tersimpan di repo.
+
+Menjalankannya di komputer sendiri (Python 3.12):
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+
+## Hasil pengujian model
 
 Diuji di 351 hari pada 2026. Model dilatih ulang tiap bulan dan meramal satu hari ke depan.
+
+![Ramalan SARIMAX dan kenyataan di 2026](images/ramalan_sarimax_2026.png)
 
 | Model | MAE gejolak | Dibanding patokan | MAE return |
 |---|---|---|---|
@@ -35,28 +53,17 @@ Patokan gejolak adalah rata-rata 7 hari terakhir. Patokan return adalah 0%.
 
 Periodenya 1 Januari 2024 sampai 18 Desember 2026. Gejolak dihitung dari perubahan harga setiap 10 menit dalam satu hari.
 
+Aplikasi hanya memakai data Binance, sedangkan notebook memakai volume dari Yahoo Finance. Hasil ujinya setara: MAE keduanya 0,460.
+
 ## Isi repo
 
 | File | Isi |
 |---|---|
-| `bitcoin_volatility_forecasting.ipynb` | Seluruh proses: data, EDA, fitur, model, ramalan |
 | `app/` | Aplikasi web Streamlit |
+| `bitcoin_volatility_forecasting.ipynb` | Seluruh proses: data, EDA, fitur, model, ramalan |
 | `fitur.csv` | Tabel fitur harian yang dipakai semua model |
 | `sarimax_gejolak_btc.pkl` | Model akhir |
 | `ambil_data_bigquery.sql` | Query untuk mengambil data blok |
-
-## Aplikasi web
-
-Aplikasi di folder `app/` meramal gejolak hari ini dan membandingkan ramalan sebelumnya dengan kenyataan. Modelnya dilatih ulang tiap bulan.
-
-Aplikasi ini hanya memakai data Binance, sedangkan notebook memakai volume dari Yahoo Finance. Hasil ujinya setara: MAE keduanya 0,460.
-
-```bash
-pip install -r app/requirements.txt
-streamlit run app/app.py
-```
-
-Aplikasi ini memakai Python 3.12.
 
 ## Cara menjalankan notebook
 
